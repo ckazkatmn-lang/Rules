@@ -1,7 +1,5 @@
-{
-  "version": 1,
-  "rules": [
-    {
+[
+  {
       "domain_suffix": [
       "bluevps.ru",
       "drive2.ru",
@@ -31,7 +29,5 @@
       "tizam.cc",
       "crt.sh",
       "sslmate.com"  
-      ]
-    }
-  ]
-}
+  }
+]

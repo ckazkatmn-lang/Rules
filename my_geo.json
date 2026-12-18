@@ -1,6 +1,4 @@
-{
-  "version": 1,
-  "rules": [
+[
     {
     "domain_suffix": [
       "1blu.de",
@@ -143,4 +141,3 @@
     ]
   }
 ]
-}

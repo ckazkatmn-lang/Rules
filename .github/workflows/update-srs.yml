@@ -25,7 +25,7 @@ jobs:
       - name: Скачивание и компиляция в SRS
         run: |
           # Скачиваем актуальный список подсетей РФ
-          curl -L "https://githubusercontent.com" -o raw_list.txt
+          curl -fL "https://githubusercontent.com" -o raw_list.txt
 
           # Очищаем от комментариев (#), пустых строк и конвертируем в JSON для sing-box
           jq -R -s 'split("\n") | map(gsub("\r"; "") | select(length > 0 and (startswith("#") | not))) | {version: 2, rules: [{ip_cidr: .}]}' raw_list.txt > rules.json

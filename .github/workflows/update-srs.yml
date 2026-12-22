@@ -4,7 +4,6 @@ on:
   schedule:
     # Запуск каждый день в 03:00 UTC (08:00 по Тюмени / 06:00 по МСК)
     - cron: '0 3 * * *'
-  # Ручной запуск через кнопку во вкладке Actions
   workflow_dispatch:
 
 jobs:
@@ -16,29 +15,29 @@ jobs:
 
       - name: Установка sing-box
         run: |
-          LATEST_URL=$(curl -s https://github.com | grep "browser_download_url.*linux-amd64.tar.gz\"" | cut -d '"' -f 4)
-          curl -L "$LATEST_URL" -o sing-box.tar.gz
+          API_HOST="https://github.com"
+          API_PATH="/repos/SagerNet/sing-box/releases/latest"
+          LATEST_URL=$(curl -s "https://${API_HOST}${API_PATH}" | grep "browser_download_url.*linux-amd64.tar.gz\"" | cut -d '"' -f 4)
+          curl -fL "$LATEST_URL" -o sing-box.tar.gz
           tar -xzf sing-box.tar.gz
           sudo mv sing-box-*/sing-box /usr/local/bin/
           rm -rf sing-box*
 
       - name: Скачивание и компиляция в SRS
         run: |
-          # Скачиваем актуальный список подсетей РФ
-          curl -fL "https://githubusercontent.com" -o raw_list.txt
+          RAW_HOST="https://githubusercontent.com"
+          RAW_PATH="/ipverse/rir-ip/master/country/ru/ipv4-aggregated.txt"
+          curl -fL "https://${RAW_HOST}${RAW_PATH}" -o raw_list.txt
 
-          # Очищаем от комментариев (#), пустых строк и конвертируем в JSON для sing-box
           jq -R -s 'split("\n") | map(gsub("\r"; "") | select(length > 0 and (startswith("#") | not))) | {version: 2, rules: [{ip_cidr: .}]}' raw_list.txt > rules.json
 
-          # Компилируем в бинарный файл ru-ipv4.srs
           sing-box rule-set compile rules.json -o ru-ipv4.srs
-
-          # Удаляем временные файлы
           rm -f raw_list.txt rules.json
 
       - name: Сохранение результата в репозиторий
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          BOT_DOMAIN="https://github.com"
+          git config --local user.email "github-actions[bot]@${BOT_DOMAIN}"
           git config --local user.name "github-actions[bot]"
           git add ru-ipv4.srs
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update ru-ipv4.srs" && git push)
